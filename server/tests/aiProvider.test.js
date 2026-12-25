@@ -27,3 +27,17 @@ test('aiStatus reflects env without exposing secrets', () => {
   assert.ok('configured' in s && 'provider' in s && 'model' in s);
   assert.ok(!JSON.stringify(s).toLowerCase().includes('token'));
 });
+const { parseGroqVisionResponse } = require('../services/aiProvider');
+test('parses Groq vision JSON constrained to catalogue labels', () => {
+  const data = { choices: [{ message: { content: JSON.stringify({ isPlantLeaf: true, predictions: [
+    { label: 'Tomato___Late_blight', confidence: 0.72 },
+    { label: 'Tomato___Early_blight', confidence: 0.18 },
+    { label: 'Not___A_real_label', confidence: 0.1 }] }) } }] };
+  const out = parseGroqVisionResponse(data);
+  assert.strictEqual(out.length, 2);
+  assert.strictEqual(out[0].label, 'Tomato___Late_blight');
+});
+test('Groq vision rejects non-leaf images', () => {
+  const data = { choices: [{ message: { content: '{"isPlantLeaf":false,"predictions":[]}' } }] };
+  assert.throws(() => parseGroqVisionResponse(data), /does not appear to show a plant leaf/);
+});

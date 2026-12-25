@@ -38,14 +38,21 @@ function composeDbAnswer(disease) {
   return lines.join('\n\n');
 }
 async function callGroq(cfg, messages) {
-  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.groqApiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: cfg.model, messages, temperature: 0.3, max_tokens: 700 }),
-  });
-  const data = await res.json().catch(() => null);
-  if (!res.ok || !data || !data.choices || !data.choices[0]) throw new Error(`Groq request failed (HTTP ${res.status})`);
-  return data.choices[0].message.content;
+  const keys = [env.groqApiKey, env.groqApiKeyFallback].filter(Boolean);
+  let lastError = null;
+  for (const key of keys) {
+    try {
+      const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: cfg.model, messages, temperature: 0.3, max_tokens: 700 }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data || !data.choices || !data.choices[0]) throw new Error(`Groq request failed (HTTP ${res.status})`);
+      return data.choices[0].message.content;
+    } catch (e) { lastError = e; }
+  }
+  throw lastError || new Error('Groq request failed');
 }
 async function callGemini(cfg, messages) {
   const system = messages.filter((m) => m.role === 'system').map((m) => m.content).join('\n');
