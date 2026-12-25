@@ -8,8 +8,21 @@ async function doInit() {
   const { sequelize } = require('../config/database');
   await sequelize.authenticate();
   if (env.autoMigrate) {
-    const { createMigrator } = require('../config/migrator');
-    await createMigrator().up();
+    // Skip Umzug entirely once tables exist: concurrent serverless cold
+    // starts racing the same migration caused "relation already exists"
+    // failures, and checking first is one fast query.
+    const [rows] = await sequelize.query("SELECT to_regclass('public.crops') AS crops_table");
+    if (!rows[0] || !rows[0].crops_table) {
+      const { createMigrator } = require('../config/migrator');
+      try {
+        await createMigrator().up();
+      } catch (err) {
+        // Another instance may have migrated first; only fail if the
+        // tables still are not there.
+        const [check] = await sequelize.query("SELECT to_regclass('public.crops') AS crops_table");
+        if (!check[0] || !check[0].crops_table) throw err;
+      }
+    }
   }
   if (env.seedOnStart) {
     const { seedAll } = require('../services/seedService');
