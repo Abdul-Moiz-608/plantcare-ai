@@ -1,0 +1,11 @@
+const router = require('express').Router();
+const c = require('../controllers/diseaseController');
+const v = require('../validators');
+const validate = require('../middleware/validate');
+const { requireAuth, requireAdmin } = require('../middleware/auth');
+router.get('/', v.paginationQuery, validate, c.list);
+router.get('/:id', v.idParam, validate, c.get);
+router.post('/', requireAuth, requireAdmin, v.disease, validate, c.create);
+router.put('/:id', requireAuth, requireAdmin, v.idParam, v.disease, validate, c.update);
+router.delete('/:id', requireAuth, requireAdmin, v.idParam, validate, c.remove);
+module.exports = router;

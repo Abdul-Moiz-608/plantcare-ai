@@ -1,0 +1,26 @@
+# Local development ONLY. These placeholder credentials are for a throwaway
+# Postgres on your own machine — never use them in production, and never
+# point a deployed app at this compose stack.
+# Production needs a hosted Postgres (e.g. Neon / Supabase) via DATABASE_URL.
+services:
+  db:
+    image: postgres:16
+    container_name: plantcare-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: plant_disease_db
+      POSTGRES_USER: plantcare
+      POSTGRES_PASSWORD: plantcare
+    ports:
+      - "5432:5432"
+    volumes:
+      - plantcare_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plantcare -d plant_disease_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  plantcare_pgdata:

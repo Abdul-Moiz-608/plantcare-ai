@@ -1,0 +1,11 @@
+const router = require('express').Router();
+router.use('/auth', require('./authRoutes'));
+router.use('/crops', require('./cropRoutes'));
+router.use('/diseases', require('./diseaseRoutes'));
+router.use('/detections', require('./detectionRoutes'));
+router.use('/reports', require('./reportRoutes'));
+router.use('/chat', require('./chatRoutes'));
+router.use('/feedback', require('./feedbackRoutes'));
+router.use('/dashboard', require('./dashboardRoutes'));
+router.use('/admin', require('./adminRoutes'));
+module.exports = router;

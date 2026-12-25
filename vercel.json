@@ -1,0 +1,1 @@
+{"buildCommand":"npm --prefix client run build","framework":null,"functions":{"api/index.js":{"maxDuration":60}},"installCommand":"npm --prefix server install && npm --prefix client install","outputDirectory":"client/dist","rewrites":[{"destination":"/api","source":"/api/(.*)"},{"destination":"/index.html","source":"/(.*)"}]}

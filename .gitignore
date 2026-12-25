@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+client/dist/
+build/
+coverage/
+
+# Environment / secrets — never commit real values
+.env
+.env.*
+!.env.example
+server/.env
+client/.env
+ai-service/.env
+
+# Uploaded images (runtime data, not source)
+uploads/
+server/uploads/
+
+# AI model weights — download at runtime / first use, do not commit
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.onnx
+models/
+ai-service/models/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Vercel local state
+.vercel/
+
+# Logs / OS / editor noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,13 @@
+const router = require('express').Router();
+const c = require('../controllers/chatController');
+const v = require('../validators');
+const validate = require('../middleware/validate');
+const { requireAuth } = require('../middleware/auth');
+const { chatLimiter } = require('../middleware/rateLimit');
+router.use(requireAuth);
+router.post('/sessions', v.chatSession, validate, c.createSession);
+router.get('/sessions', v.paginationQuery, validate, c.listSessions);
+router.get('/sessions/:id/messages', v.idParam, validate, c.listMessages);
+router.post('/sessions/:id/messages', chatLimiter, v.idParam, v.chatMessage, validate, c.postMessage);
+router.delete('/sessions/:id', v.idParam, validate, c.deleteSession);
+module.exports = router;

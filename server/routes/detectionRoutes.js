@@ -1,0 +1,14 @@
+const router = require('express').Router();
+const c = require('../controllers/detectionController');
+const v = require('../validators');
+const validate = require('../middleware/validate');
+const { requireAuth } = require('../middleware/auth');
+const { detectionLimiter } = require('../middleware/rateLimit');
+const { upload, validateUploadedImage } = require('../middleware/upload');
+router.use(requireAuth);
+router.post('/', detectionLimiter, upload.single('image'), validateUploadedImage({ required: true }), c.create);
+router.get('/', v.paginationQuery, validate, c.list);
+router.get('/:id/image', v.idParam, validate, c.image);
+router.get('/:id', v.idParam, validate, c.get);
+router.delete('/:id', v.idParam, validate, c.remove);
+module.exports = router;
