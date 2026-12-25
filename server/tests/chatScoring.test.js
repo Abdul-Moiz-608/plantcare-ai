@@ -20,3 +20,7 @@ test('citrus greening query finds huanglongbing', () => {
   const ranked = rankDiseases('orange tree blotchy yellow mottling misshapen fruit huanglongbing', diseases);
   assert.strictEqual(ranked[0].disease.name, 'Huanglongbing (Citrus Greening)');
 });
+test('general crop care question does not match a disease', () => {
+  const ranked = rankDiseases('How often should I water tomato plants in hot weather in Punjab?', diseases);
+  assert.ok(!ranked.length || ranked[0].score < SUFFICIENT_SCORE, `score ${ranked[0] && ranked[0].score}`);
+});

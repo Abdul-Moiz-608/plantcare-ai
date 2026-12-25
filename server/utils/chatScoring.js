@@ -9,15 +9,21 @@ function scoreDisease(query, disease) {
   const tokens = [...new Set(tokenize(query))];
   if (!tokens.length || !disease) return 0;
   const cropName = (disease.crop && disease.crop.name) || disease.cropName || '';
-  const nameText = `${cropName} ${disease.name || ''}`.toLowerCase();
+  const cropText = cropName.toLowerCase();
+  const nameText = (disease.name || '').toLowerCase();
   const symptomText = (disease.symptoms || []).map((s) => s.symptom || s).join(' ').toLowerCase();
   const bodyText = `${disease.description || ''} ${disease.causes || ''} ${(disease.treatments || []).map((t) => t.description || '').join(' ')}`.toLowerCase();
   let score = 0;
+  let bodyScore = 0;
   for (const t of tokens) {
+    // Crop name alone must not trigger a disease answer (e.g. a general
+    // watering question about tomato), so it scores less than disease terms.
     if (nameText.includes(t)) score += 5;
+    else if (cropText.includes(t)) score += 2;
     if (symptomText.includes(t)) score += 3;
-    else if (bodyText.includes(t)) score += 1;
+    else if (bodyText.includes(t)) bodyScore += 1;
   }
+  score += Math.min(bodyScore, 2);
   const q = String(query || '').toLowerCase();
   if (disease.name && disease.name !== 'Healthy' && q.includes(disease.name.toLowerCase())) score += 10;
   if (cropName && q.includes(cropName.toLowerCase().replace(/\s*\(.*\)/, '')) && disease.name && q.includes(disease.name.toLowerCase().split(' ')[0])) score += 5;
