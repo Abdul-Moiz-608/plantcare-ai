@@ -13,12 +13,13 @@ const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 app.use(helmet());
-app.use(cors({
-  origin(origin, callback) {
-    if (!origin || env.clientUrls.includes(origin)) return callback(null, true);
-    return callback(new Error('Origin not allowed by CORS'));
-  },
-  credentials: true,
+const { isOriginAllowed } = require('./utils/cors');
+app.use(cors((req, callback) => {
+  const origin = req.headers.origin;
+  if (isOriginAllowed(origin, req.headers.host, env.clientUrls)) {
+    return callback(null, { origin: true, credentials: true });
+  }
+  return callback(new Error('Origin not allowed by CORS'));
 }));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
