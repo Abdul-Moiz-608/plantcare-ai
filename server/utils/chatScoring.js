@@ -26,7 +26,8 @@ function scoreDisease(query, disease) {
   score += Math.min(bodyScore, 2);
   const q = String(query || '').toLowerCase();
   if (disease.name && disease.name !== 'Healthy' && q.includes(disease.name.toLowerCase())) score += 10;
-  if (cropName && q.includes(cropName.toLowerCase().replace(/\s*\(.*\)/, '')) && disease.name && q.includes(disease.name.toLowerCase().split(' ')[0])) score += 5;
+  const firstDiseaseWord = disease.name ? disease.name.toLowerCase().split(' ')[0] : '';
+  if (cropName && q.includes(cropName.toLowerCase().replace(/\s*\(.*\)/, '')) && firstDiseaseWord && !cropText.includes(firstDiseaseWord) && q.includes(firstDiseaseWord)) score += 5;
   return score;
 }
 function rankDiseases(query, diseases, limit = 3) {
