@@ -36,7 +36,7 @@ const env = {
   llmProvider: (process.env.LLM_PROVIDER || '').toLowerCase() || null,
   groqApiKey: process.env.GROQ_API_KEY || null,
   groqApiKeyFallback: process.env.GROQ_API_KEY_FALLBACK || null,
-  groqVisionModel: process.env.GROQ_VISION_MODEL || 'meta-llama/llama-4-scout-17b-16e-instruct',
+  groqVisionModel: process.env.GROQ_VISION_MODEL || 'qwen/qwen3.8-27b',
   geminiApiKey: process.env.GEMINI_API_KEY || null,
   llmModel: process.env.LLM_MODEL || null,
   adminEmail: process.env.ADMIN_EMAIL || null,
