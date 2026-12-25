@@ -69,11 +69,24 @@ async function callGemini(cfg, messages) {
   if (!res.ok || !text) throw new Error(`Gemini request failed (HTTP ${res.status})`);
   return text;
 }
+
+// True only when the user is actually asking about their linked scan, e.g.
+// "how do I treat this disease?" or "what was my result?". General questions
+// in a detection-linked session must NOT be anchored to that disease.
+function refersToDetection(message) {
+  const q = String(message || '').toLowerCase();
+  return /\b(this|that|my|the)\s+(disease|detection|scan|result|diagnosis|leaf|plant|problem)\b/.test(q)
+    || /\b(scanned|detected|diagnosed)\b/.test(q)
+    || /\b(treat|cure|control|manage|fix|prevent)\s+(it|this|that)\b/.test(q)
+    || /^\s*(what|how|why)\b[^?]*\b(it|this)\b/.test(q);
+}
+
 // DB-first retrieval; else LLM; else explicit no-verified-information reply.
 async function answerQuestion({ message, history = [], detectionContext = null }) {
   const { Disease, Crop, DiseaseSymptom, DiseaseTreatment } = require('../models');
+  const aboutDetection = Boolean(detectionContext) && refersToDetection(message);
   let contextText = '';
-  if (detectionContext) {
+  if (aboutDetection) {
     contextText = ` Context: a detection suggested ${detectionContext.diseaseName || 'an unknown condition'} on ${detectionContext.cropName || 'a crop'} with confidence ${detectionContext.confidence != null ? Math.round(detectionContext.confidence * 100) + '%' : 'unknown'} (status: ${detectionContext.status || 'unknown'}). This is uncertain and not a confirmed diagnosis.`;
   }
   try {
@@ -85,7 +98,15 @@ async function answerQuestion({ message, history = [], detectionContext = null }
       ],
     });
     const plain = diseases.map((d) => d.toJSON());
-    const ranked = rankDiseases(message + contextText, plain, 1);
+    // Score ONLY the user's question. Previously the linked detection's
+    // disease name was appended, so every question in a detection-linked
+    // session matched that same disease and ignored what was asked.
+    if (aboutDetection) {
+      const linked = plain.find((d) => d.name === detectionContext.diseaseName
+        && (!detectionContext.cropName || (d.crop && d.crop.name === detectionContext.cropName)));
+      if (linked) return { message: composeDbAnswer(linked), sourceType: 'database' };
+    }
+    const ranked = rankDiseases(message, plain, 1);
     if (ranked.length && ranked[0].score >= SUFFICIENT_SCORE) {
       return { message: composeDbAnswer(ranked[0].disease), sourceType: 'database' };
     }
@@ -103,4 +124,4 @@ async function answerQuestion({ message, history = [], detectionContext = null }
   }
   return { message: 'I do not have verified information in the PlantCare database that matches your question, and no AI assistant is configured. Please try naming the crop and the symptoms you see, or consult your local agricultural extension officer for a confirmed diagnosis.', sourceType: 'none' };
 }
-module.exports = { answerQuestion, chatbotStatus, llmConfig, composeDbAnswer, scoreDisease, rankDiseases, SYSTEM_PROMPT };
+module.exports = { answerQuestion, chatbotStatus, llmConfig, composeDbAnswer, scoreDisease, rankDiseases, refersToDetection, SYSTEM_PROMPT };
