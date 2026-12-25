@@ -23,7 +23,7 @@ exports.health = asyncHandler(async (req, res) => {
   return ok(res, {
     status: connected ? 'ok' : 'degraded',
     timestamp: new Date().toISOString(),
-    database: { connected },
+    database: { connected, configured: Boolean(env.databaseUrl) },
     ai: { configured: ai.configured, provider: ai.provider, model: ai.model, reachable },
     chatbot: chatbotStatus(),
   });

@@ -18,7 +18,7 @@ function llmConfig() {
 }
 function chatbotStatus() {
   const llm = llmConfig();
-  return { configured: true, provider: llm ? llm.provider : 'database' };
+  return { configured: true, provider: llm ? llm.provider : 'database', llmConfigured: Boolean(llm), llmModel: llm ? llm.model : null };
 }
 function composeDbAnswer(disease) {
   const cropName = disease.crop ? disease.crop.name : 'the crop';
