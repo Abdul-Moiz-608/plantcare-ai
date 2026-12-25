@@ -10,9 +10,9 @@ const SYSTEM_PROMPT = [
 ].join(' ');
 
 function llmConfig() {
-  if (env.llmProvider === 'groq' && env.groqApiKey) return { provider: 'groq', model: env.llmModel || 'llama-3.3-70b-versatile' };
+  if (env.llmProvider === 'groq' && (env.groqApiKey || env.groqApiKeyFallback)) return { provider: 'groq', model: env.llmModel || 'openai/gpt-oss-120b' };
   if (env.llmProvider === 'gemini' && env.geminiApiKey) return { provider: 'gemini', model: env.llmModel || 'gemini-2.0-flash' };
-  if (!env.llmProvider && env.groqApiKey) return { provider: 'groq', model: env.llmModel || 'llama-3.3-70b-versatile' };
+  if (!env.llmProvider && (env.groqApiKey || env.groqApiKeyFallback)) return { provider: 'groq', model: env.llmModel || 'openai/gpt-oss-120b' };
   if (!env.llmProvider && env.geminiApiKey) return { provider: 'gemini', model: env.llmModel || 'gemini-2.0-flash' };
   return null;
 }
