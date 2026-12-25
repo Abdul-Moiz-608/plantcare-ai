@@ -25,7 +25,7 @@ server/uploads/
 *.pt
 *.pth
 *.onnx
-models/
+/models/
 ai-service/models/
 
 # Python
